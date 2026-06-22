@@ -1,0 +1,11 @@
+target/
+*.class
+*.jar
+
+# Clave de Firebase — NUNCA subir al repo
+serviceAccountKey.json
+
+# IDE
+.idea/
+*.iml
+.vscode/

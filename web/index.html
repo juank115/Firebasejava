@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProyectoCloud — Gestión de Registros</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface2: rgba(255,255,255,0.7);
+    --text: #1d1d1f;
+    --text2: #6e6e73;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --danger: #ff3b30;
+    --success: #34c759;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --surface: #2c2c2e;
+      --surface2: rgba(44,44,46,0.8);
+      --text: #f5f5f7;
+      --text2: #98989d;
+      --border: rgba(255,255,255,0.1);
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,0.6);
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 52px;
+  }
+  .nav-brand { font: 600 17px/1 inherit; letter-spacing: -0.01em; }
+  .nav-status {
+    display: flex; align-items: center; gap: 8px;
+    font: 400 13px/1 inherit; color: var(--text2);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #98989d; }
+  .dot.ok { background: var(--success); }
+
+  /* ── MAIN ── */
+  main { max-width: 900px; margin: 0 auto; padding: 40px 24px 96px; }
+
+  /* ── HERO ── */
+  .hero { text-align: center; padding: 48px 0 40px; animation: fadeUp .5s ease; }
+  .hero h1 { font: 600 40px/1.1 inherit; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .hero p  { font: 400 18px/1.5 inherit; color: var(--text2); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+    animation: fadeUp .5s ease backwards;
+  }
+  .card-title {
+    font: 600 17px/1 inherit;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .icon { font-size: 18px; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font: 500 13px/1 inherit; color: var(--text2); }
+  input, select {
+    height: 44px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 14px;
+    font: 400 15px/1 inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input[type="file"] {
+    height: auto; padding: 10px 14px; cursor: pointer;
+    font-size: 14px; color: var(--text2);
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .btn {
+    height: 40px; padding: 0 20px;
+    border: none; border-radius: 980px;
+    font: 500 15px/1 inherit; cursor: pointer;
+    transition: all .2s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { transform: scale(1.02); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { height: 32px; padding: 0 14px; font-size: 13px; }
+
+  /* ── SEARCH BAR ── */
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .search-row select { flex: 0 0 140px; }
+  .search-row input  { flex: 1 1 200px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    text-align: left; padding: 10px 14px;
+    font: 600 12px/1 inherit; color: var(--text2);
+    text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+  .id-cell { font-family: 'SF Mono', ui-monospace, monospace; font-size: 11px; color: var(--text2); max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .action-cell { display: flex; gap: 6px; }
+
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--text2); font-size: 15px;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg);
+    padding: 12px 24px; border-radius: 980px;
+    font: 500 14px/1 inherit;
+    opacity: 0; transition: all .3s ease;
+    pointer-events: none; z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.4); backdrop-filter: blur(4px);
+    z-index: 500; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: min(480px, 92vw);
+    box-shadow: var(--shadow-lg);
+    animation: scaleIn .25s ease;
+  }
+  .modal h3 { font: 600 20px/1.2 inherit; margin-bottom: 20px; }
+  .modal .btn-row { margin-top: 20px; justify-content: flex-end; }
+
+  /* ── LOADER ── */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes fadeUp  { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
+  @keyframes scaleIn { from { opacity:0; transform: scale(.95); } to { opacity:1; transform: none; } }
+  @keyframes spin    { to { transform: rotate(360deg); } }
+  .card:nth-child(1){ animation-delay:.05s }
+  .card:nth-child(2){ animation-delay:.10s }
+  .card:nth-child(3){ animation-delay:.15s }
+  .card:nth-child(4){ animation-delay:.20s }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">ProyectoCloud</span>
+  <span class="nav-status">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Conectando...</span>
+  </span>
+</nav>
+
+<main>
+  <div class="hero">
+    <h1>Gestión de Registros</h1>
+    <p>CRUD sobre Firestore · proyectocloud-u2</p>
+  </div>
+
+  <!-- Agregar registro manual -->
+  <div class="card">
+    <div class="card-title"><span class="icon">✚</span> Agregar registro</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre</label><input id="f-nombre" placeholder="Ana"></div>
+      <div class="form-group"><label>Apellido</label><input id="f-apellido" placeholder="García"></div>
+      <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="ana@email.com"></div>
+      <div class="form-group"><label>Teléfono</label><input id="f-telefono" placeholder="+54911234567"></div>
+      <div class="form-group full"><label>Ciudad</label><input id="f-ciudad" placeholder="Buenos Aires"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="agregarRegistro()">Guardar en Firestore</button>
+      <button class="btn btn-secondary" onclick="limpiarForm()">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- Cargar CSV -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📄</span> Cargar CSV</div>
+    <input type="file" id="csv-file" accept=".csv" onchange="previewCSV(this)">
+    <div id="csv-preview" style="margin-top:14px"></div>
+    <div class="btn-row" id="csv-btn-row" style="display:none">
+      <button class="btn btn-primary" onclick="cargarCSV()">Subir a Firestore</button>
+      <button class="btn btn-secondary" onclick="cancelarCSV()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Buscar -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🔍</span> Buscar</div>
+    <div class="search-row">
+      <select id="s-campo">
+        <option value="nombre">Nombre</option>
+        <option value="apellido">Apellido</option>
+        <option value="email">Email</option>
+        <option value="telefono">Teléfono</option>
+        <option value="ciudad">Ciudad</option>
+      </select>
+      <input id="s-valor" placeholder="Valor a buscar" onkeydown="if(event.key==='Enter')buscar()">
+      <button class="btn btn-primary" onclick="buscar()">Buscar</button>
+      <button class="btn btn-secondary" onclick="cargarTodos()">Ver todos</button>
+    </div>
+  </div>
+
+  <!-- Tabla de registros -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">📋</span>
+      <span>Registros</span>
+      <span id="count-badge" style="margin-left:auto;font:400 13px/1 inherit;color:var(--text2)"></span>
+      <span id="table-spinner" style="display:none"><span class="spinner"></span></span>
+    </div>
+    <div class="table-wrap">
+      <table id="records-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Nombre</th><th>Apellido</th>
+            <th>Email</th><th>Teléfono</th><th>Ciudad</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="records-body">
+          <tr><td colspan="7"><div class="empty-state">Cargando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Modal editar -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>Editar registro</h3>
+    <input type="hidden" id="e-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre</label><input id="e-nombre"></div>
+      <div class="form-group"><label>Apellido</label><input id="e-apellido"></div>
+      <div class="form-group"><label>Email</label><input id="e-email" type="email"></div>
+      <div class="form-group"><label>Teléfono</label><input id="e-telefono"></div>
+      <div class="form-group full"><label>Ciudad</label><input id="e-ciudad"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEdicion()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     FIREBASE CONFIG — reemplazá estos valores
+     Firebase Console → Project Settings → Your apps → Web app
+     ══════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+// ── REEMPLAZÁ CON TU CONFIG WEB ──────────────────────────────
+// Firebase Console → Configuración del proyecto → Tus apps → Web
+const firebaseConfig = {
+  apiKey:            "AIzaSyAhFt5hR1Fj95CVjx6VDobDTPOYCe8rlYA",
+  authDomain:        "proyectocloud-u2.firebaseapp.com",
+  projectId:         "proyectocloud-u2",
+  storageBucket:     "proyectocloud-u2.firebasestorage.app",
+  messagingSenderId: "178560498845",
+  appId:             "1:178560498845:web:41896dd36ba1d534cc6874"
+};
+// ─────────────────────────────────────────────────────────────
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+const auth = getAuth(app);
+const COL  = "registros";
+
+// Estado de auth anónimo para bypass de security rules
+const statusDot  = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
+
+signInAnonymously(auth)
+  .then(() => {
+    statusDot.classList.add("ok");
+    statusText.textContent = "Conectado · proyectocloud-u2";
+    cargarTodos();
+  })
+  .catch(err => {
+    statusText.textContent = "Error de conexión";
+    toast("Error: " + err.message, true);
+  });
+
+// ── CRUD ──────────────────────────────────────────────────────
+
+window.agregarRegistro = async () => {
+  const data = leerForm();
+  if (!validar(data)) return;
+  try {
+    const ref = await addDoc(collection(db, COL), data);
+    toast("Guardado · ID: " + ref.id);
+    limpiarForm();
+    cargarTodos();
+  } catch(e) { toast("Error: " + e.message, true); }
+};
+
+window.cargarTodos = async () => {
+  spinner(true);
+  try {
+    const snap = await getDocs(collection(db, COL));
+    renderTabla(snap);
+  } catch(e) { toast("Error: " + e.message, true); }
+  finally { spinner(false); }
+};
+
+window.buscar = async () => {
+  const campo = document.getElementById("s-campo").value;
+  const valor = document.getElementById("s-valor").value.trim();
+  if (!valor) { cargarTodos(); return; }
+  spinner(true);
+  try {
+    const q    = query(collection(db, COL), where(campo, "==", valor));
+    const snap = await getDocs(q);
+    renderTabla(snap);
+    if (snap.empty) toast("Sin resultados para " + campo + "=" + valor);
+  } catch(e) { toast("Error: " + e.message, true); }
+  finally { spinner(false); }
+};
+
+window.abrirEditar = (id, nombre, apellido, email, telefono, ciudad) => {
+  document.getElementById("e-id").value       = id;
+  document.getElementById("e-nombre").value   = nombre;
+  document.getElementById("e-apellido").value = apellido;
+  document.getElementById("e-email").value    = email;
+  document.getElementById("e-telefono").value = telefono;
+  document.getElementById("e-ciudad").value   = ciudad;
+  document.getElementById("editModal").classList.add("open");
+};
+
+window.cerrarModal = () =>
+  document.getElementById("editModal").classList.remove("open");
+
+window.guardarEdicion = async () => {
+  const id = document.getElementById("e-id").value;
+  const data = {
+    nombre:   document.getElementById("e-nombre").value.trim(),
+    apellido: document.getElementById("e-apellido").value.trim(),
+    email:    document.getElementById("e-email").value.trim(),
+    telefono: document.getElementById("e-telefono").value.trim(),
+    ciudad:   document.getElementById("e-ciudad").value.trim(),
+  };
+  try {
+    await updateDoc(doc(db, COL, id), data);
+    toast("Registro actualizado");
+    cerrarModal();
+    cargarTodos();
+  } catch(e) { toast("Error: " + e.message, true); }
+};
+
+window.eliminar = async (id) => {
+  if (!confirm("¿Eliminar este registro? Esta acción no se puede deshacer.")) return;
+  try {
+    await deleteDoc(doc(db, COL, id));
+    toast("Registro eliminado");
+    cargarTodos();
+  } catch(e) { toast("Error: " + e.message, true); }
+};
+
+// ── CSV ───────────────────────────────────────────────────────
+
+let csvData = [];
+
+window.previewCSV = (input) => {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+    csvData = [];
+    const preview = document.getElementById("csv-preview");
+    let html = `<p style="font:500 13px/1 inherit;color:var(--text2);margin-bottom:10px">${lines.length-1} registros encontrados</p>`;
+    html += `<div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse">`;
+    lines.forEach((line, i) => {
+      const cols = line.split(",").map(c => c.trim());
+      if (i === 0) {
+        html += `<tr style="border-bottom:1px solid var(--border)">${cols.map(c=>`<th style="padding:6px 10px;text-align:left;color:var(--text2);font-weight:600">${c}</th>`).join("")}</tr>`;
+        return;
+      }
+      if (cols.length < 5) return;
+      csvData.push({ nombre: cols[0], apellido: cols[1], email: cols[2], telefono: cols[3], ciudad: cols[4] });
+      html += `<tr style="border-bottom:1px solid var(--border)">${cols.slice(0,5).map(c=>`<td style="padding:6px 10px">${c}</td>`).join("")}</tr>`;
+    });
+    html += `</table></div>`;
+    preview.innerHTML = html;
+    document.getElementById("csv-btn-row").style.display = "flex";
+  };
+  reader.readAsText(file, "UTF-8");
+};
+
+window.cargarCSV = async () => {
+  if (!csvData.length) { toast("Sin datos para cargar", true); return; }
+  let ok = 0, err = 0;
+  for (const row of csvData) {
+    try { await addDoc(collection(db, COL), row); ok++; }
+    catch { err++; }
+  }
+  toast(`${ok} cargado(s)${err ? ", " + err + " error(es)" : ""}`);
+  cancelarCSV();
+  cargarTodos();
+};
+
+window.cancelarCSV = () => {
+  document.getElementById("csv-file").value = "";
+  document.getElementById("csv-preview").innerHTML = "";
+  document.getElementById("csv-btn-row").style.display = "none";
+  csvData = [];
+};
+
+// ── HELPERS ───────────────────────────────────────────────────
+
+function renderTabla(snap) {
+  const tbody = document.getElementById("records-body");
+  const badge = document.getElementById("count-badge");
+  if (snap.empty) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Sin registros</div></td></tr>`;
+    badge.textContent = "";
+    return;
+  }
+  badge.textContent = snap.size + " registro(s)";
+  tbody.innerHTML = "";
+  snap.forEach(d => {
+    const r = d.data();
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="id-cell" title="${d.id}">${d.id}</td>
+      <td>${esc(r.nombre)}</td>
+      <td>${esc(r.apellido)}</td>
+      <td>${esc(r.email)}</td>
+      <td>${esc(r.telefono)}</td>
+      <td>${esc(r.ciudad)}</td>
+      <td>
+        <div class="action-cell">
+          <button class="btn btn-secondary btn-sm"
+            onclick="abrirEditar('${d.id}','${esc(r.nombre)}','${esc(r.apellido)}','${esc(r.email)}','${esc(r.telefono)}','${esc(r.ciudad)}')">
+            Editar
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="eliminar('${d.id}')">Eliminar</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function leerForm() {
+  return {
+    nombre:   document.getElementById("f-nombre").value.trim(),
+    apellido: document.getElementById("f-apellido").value.trim(),
+    email:    document.getElementById("f-email").value.trim(),
+    telefono: document.getElementById("f-telefono").value.trim(),
+    ciudad:   document.getElementById("f-ciudad").value.trim(),
+  };
+}
+
+function validar(d) {
+  if (!d.nombre || !d.apellido || !d.email) {
+    toast("Nombre, apellido y email son obligatorios", true); return false;
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) {
+    toast("Email inválido", true); return false;
+  }
+  return true;
+}
+
+window.limpiarForm = () =>
+  ["f-nombre","f-apellido","f-email","f-telefono","f-ciudad"]
+    .forEach(id => document.getElementById(id).value = "");
+
+function spinner(on) {
+  document.getElementById("table-spinner").style.display = on ? "inline" : "none";
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+let toastTimer;
+function toast(msg, err = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.background = err ? "var(--danger)" : "var(--text)";
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+// Cerrar modal al click fuera
+document.getElementById("editModal").addEventListener("click", e => {
+  if (e.target === e.currentTarget) cerrarModal();
+});
+</script>
+</body>
+</html>
