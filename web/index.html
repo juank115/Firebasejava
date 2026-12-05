@@ -439,12 +439,12 @@ window.previewCSV = (input) => {
     lines.forEach((line, i) => {
       const cols = line.split(",").map(c => c.trim());
       if (i === 0) {
-        html += `<tr style="border-bottom:1px solid var(--border)">${cols.map(c=>`<th style="padding:6px 10px;text-align:left;color:var(--text2);font-weight:600">${c}</th>`).join("")}</tr>`;
+        html += `<tr style="border-bottom:1px solid var(--border)">${cols.map(c=>`<th style="padding:6px 10px;text-align:left;color:var(--text2);font-weight:600">${esc(c)}</th>`).join("")}</tr>`;
         return;
       }
       if (cols.length < 5) return;
       csvData.push({ nombre: cols[0], apellido: cols[1], email: cols[2], telefono: cols[3], ciudad: cols[4] });
-      html += `<tr style="border-bottom:1px solid var(--border)">${cols.slice(0,5).map(c=>`<td style="padding:6px 10px">${c}</td>`).join("")}</tr>`;
+      html += `<tr style="border-bottom:1px solid var(--border)">${cols.slice(0,5).map(c=>`<td style="padding:6px 10px">${esc(c)}</td>`).join("")}</tr>`;
     });
     html += `</table></div>`;
     preview.innerHTML = html;
@@ -487,8 +487,10 @@ function renderTabla(snap) {
   snap.forEach(d => {
     const r = d.data();
     const tr = document.createElement("tr");
+    // Built with DOM APIs, not inline onclick: HTML-escaped quotes inside an
+    // onclick attribute are decoded again before the JS runs (stored XSS).
     tr.innerHTML = `
-      <td class="id-cell" title="${d.id}">${d.id}</td>
+      <td class="id-cell" title="${esc(d.id)}">${esc(d.id)}</td>
       <td>${esc(r.nombre)}</td>
       <td>${esc(r.apellido)}</td>
       <td>${esc(r.email)}</td>
@@ -496,13 +498,13 @@ function renderTabla(snap) {
       <td>${esc(r.ciudad)}</td>
       <td>
         <div class="action-cell">
-          <button class="btn btn-secondary btn-sm"
-            onclick="abrirEditar('${d.id}','${esc(r.nombre)}','${esc(r.apellido)}','${esc(r.email)}','${esc(r.telefono)}','${esc(r.ciudad)}')">
-            Editar
-          </button>
-          <button class="btn btn-danger btn-sm" onclick="eliminar('${d.id}')">Eliminar</button>
+          <button class="btn btn-secondary btn-sm" data-action="edit">Editar</button>
+          <button class="btn btn-danger btn-sm" data-action="delete">Eliminar</button>
         </div>
       </td>`;
+    tr.querySelector('[data-action="edit"]').addEventListener("click", () =>
+      abrirEditar(d.id, r.nombre ?? "", r.apellido ?? "", r.email ?? "", r.telefono ?? "", r.ciudad ?? ""));
+    tr.querySelector('[data-action="delete"]').addEventListener("click", () => eliminar(d.id));
     tbody.appendChild(tr);
   });
 }
